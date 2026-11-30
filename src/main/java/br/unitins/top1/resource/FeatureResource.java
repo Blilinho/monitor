@@ -1,5 +1,11 @@
 package br.unitins.top1.resource;
 
+import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
+
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+
+import br.unitins.top1.security.StoreAccess;
+
 import br.unitins.top1.dto.FeatureDTO;
 import br.unitins.top1.dto.FeatureResponseDTO;
 import br.unitins.top1.model.Feature;
@@ -19,6 +25,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/features")
+@StoreAccess(ADMIN)
+@SecurityRequirement(name = "storeBearer")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class FeatureResource {

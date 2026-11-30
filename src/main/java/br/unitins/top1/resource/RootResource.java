@@ -23,6 +23,8 @@ public class RootResource {
                         "/monitors",
                         "/gaming-monitors",
                         "/professional-monitors",
+                        "/store/products",
+                        "/auth/login",
                         "/q/swagger-ui"));
     }
 }

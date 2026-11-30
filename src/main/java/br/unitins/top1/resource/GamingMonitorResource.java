@@ -1,5 +1,11 @@
 package br.unitins.top1.resource;
 
+import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
+
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+
+import br.unitins.top1.security.StoreAccess;
+
 import br.unitins.top1.dto.GamingMonitorDTO;
 import br.unitins.top1.dto.GamingMonitorResponseDTO;
 import br.unitins.top1.model.GamingMonitor;
@@ -24,6 +30,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/gaming-monitors")
+@StoreAccess(ADMIN)
+@SecurityRequirement(name = "storeBearer")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class GamingMonitorResource {

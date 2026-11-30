@@ -1,5 +1,11 @@
 package br.unitins.top1.resource;
 
+import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
+
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+
+import br.unitins.top1.security.StoreAccess;
+
 import br.unitins.top1.dto.AccessoryDTO;
 import br.unitins.top1.dto.AccessoryResponseDTO;
 import br.unitins.top1.model.Accessory;
@@ -19,6 +25,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/accessories")
+@StoreAccess(ADMIN)
+@SecurityRequirement(name = "storeBearer")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class AccessoryResource {

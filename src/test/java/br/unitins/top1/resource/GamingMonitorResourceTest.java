@@ -1,6 +1,6 @@
 package br.unitins.top1.resource;
 
-import static io.restassured.RestAssured.given;
+import static br.unitins.top1.resource.AdminRequests.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 
