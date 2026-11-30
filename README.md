@@ -101,3 +101,58 @@ A documentação interativa Swagger UI pode ser acessada em: `http://localhost:8
 # Executar os testes
 ./mvnw test
 ```
+
+## API da loja e autenticação
+
+Os seis CRUDs administrativos exigem um JWT com perfil `ADMIN`. Faça login em
+`POST /auth/login` e use `Authorization: Bearer <accessToken>`. No Swagger,
+informe o token em **Authorize**. O cadastro público sempre cria o perfil
+`CUSTOMER`.
+
+| Método e rota | Acesso | Operação |
+| --- | --- | --- |
+| `GET /store/products?name=UltraGear` | Público | Busca por nome. Omita o parâmetro para listar. |
+| `GET /store/products/{id}` | Público | Detalhes com o DTO da loja. |
+| `POST /auth/register` | Público | Cadastro simples com `name`, `email` e `password`. |
+| `POST /auth/register/complete` | Público | Cadastro simples no campo `account`, mais `phone` e `address`. |
+| `POST /auth/login` | Público | Recebe `email` e `password`. |
+| `GET /auth/me` | Cliente ou administrador | Consulta o perfil autenticado. |
+| `PUT /auth/alterar-senha` | Cliente ou administrador | Recebe `currentPassword` e `newPassword`. |
+| `POST /auth/password-reset/request` | Público | Solicita um código para o `email`. |
+| `POST /auth/password-reset/confirm` | Público | Recebe `token` e `newPassword`. |
+| `PUT /store/me` | Cliente | Atualiza `name` e `phone`. |
+| `GET /store/me/addresses` | Cliente | Lista os endereços da conta. |
+| `POST /store/me/addresses` | Cliente | Cadastra um endereço na conta. |
+| `GET /store/me/wishlist` | Cliente | Lista os produtos favoritos. |
+| `PUT /store/me/wishlist/{id}` | Cliente | Adiciona um produto à lista. |
+| `DELETE /store/me/wishlist/{id}` | Cliente | Remove um produto da lista. |
+| `POST /store/me/orders` | Cliente | Registra um pedido e calcula o valor pelo catálogo. |
+| `GET /store/me/orders` | Cliente | Lista pedidos com preços e endereço da compra. |
+
+Um endereço recebe `postalCode`, `street`, `number`, `complement` (opcional),
+`neighborhood`, `city` e `state`. Na compra, envie o cabeçalho
+`Idempotency-Key` com um UUID e um corpo como
+`{"addressId":1,"items":[{"monitorId":1,"quantity":2}]}`. A API retorna
+`201` na criação e `200` ao repetir o mesmo pedido com a mesma chave. O preço
+é calculado no servidor. A compra representa o registro do pedido acadêmico.
+
+Para executar no Windows, aponte `QUARKUS_DATASOURCE_JDBC_URL`,
+`QUARKUS_DATASOURCE_USERNAME` e `QUARKUS_DATASOURCE_PASSWORD` para um
+PostgreSQL de desenvolvimento. Em um banco descartável recém-criado,
+`QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=update` cria as tabelas.
+Para importar os exemplos de `import.sql` uma vez, defina também
+`QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=import.sql` na primeira inicialização.
+Use `MONITOR_ADMIN_EMAIL` e `MONITOR_ADMIN_PASSWORD` para criar a conta de
+administrador na primeira execução e rode `./mvnw.cmd quarkus:dev`.
+
+O modo empacotado requer `MONITOR_JWT_SECRET`, uma chave aleatória de pelo
+menos 32 bytes codificada em Base64. A recuperação por e-mail usa o Brevo
+quando `MONITOR_RECOVERY_BREVO_API_KEY` e `MONITOR_RECOVERY_SENDER` (remetente
+verificado) estão configurados. Os testes usam um provedor de recuperação
+em memória.
+
+Rode `./mvnw.cmd test` com um banco PostgreSQL **descartável** para o perfil de
+testes. Configure `MONITOR_TEST_DATABASE_URL`,
+`MONITOR_TEST_DATABASE_USER` e `MONITOR_TEST_DATABASE_PASSWORD` ou use o
+padrão `127.0.0.1:55439/monitor_test`, com usuário `monitor_test` e senha
+`isolated-test`. A suíte recria o esquema do banco indicado para testes.
