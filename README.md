@@ -156,3 +156,19 @@ testes. Configure `MONITOR_TEST_DATABASE_URL`,
 `MONITOR_TEST_DATABASE_USER` e `MONITOR_TEST_DATABASE_PASSWORD` ou use o
 padrão `127.0.0.1:55439/monitor_test`, com usuário `monitor_test` e senha
 `isolated-test`. A suíte recria o esquema do banco indicado para testes.
+
+### Logs da camada Resource
+
+Cada Resource usa um `org.jboss.logging.Logger` com o nome da própria classe.
+Em desenvolvimento, o nível `DEBUG` está habilitado para o pacote
+`br.unitins.top1.resource`. Consultas e tentativas de login aparecem em `DEBUG`.
+Operações concluídas aparecem em `INFO`, depois do retorno do serviço.
+Credenciais recusadas geram um `WARN`. As mensagens são fixas e omitem os
+valores recebidos, inclusive filtros de busca, senhas, tokens e dados pessoais.
+
+Para demonstrar, rode `.\mvnw.cmd quarkus:dev` e abra o Swagger UI em
+`http://localhost:8080/q/swagger-ui/`. Execute `GET /store/products` e observe
+`Busca no catálogo solicitada` no terminal. Em `POST /auth/login`, use uma
+conta de demonstração com a senha incorreta para ver o HTTP 401 e o aviso
+`Login recusado por credenciais inválidas`. Repita com a senha correta para
+ver o HTTP 200 e a mensagem `Login realizado`.

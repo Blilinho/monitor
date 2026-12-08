@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.security.StoreAccess;
 
@@ -36,6 +37,8 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class GamingMonitorResource {
 
+    private static final Logger LOG = Logger.getLogger(GamingMonitorResource.class);
+
     @Inject
     GamingMonitorService service;
 
@@ -50,6 +53,7 @@ public class GamingMonitorResource {
 
     @GET
     public Response list() {
+        LOG.debug("Listagem de monitores gamer solicitada");
         return Response.ok(service.findAll().stream()
                 .map(GamingMonitorResponseDTO::fromEntity)
                 .toList()).build();
@@ -58,12 +62,14 @@ public class GamingMonitorResource {
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
+        LOG.debug("Consulta de monitor gamer por ID solicitada");
         return Response.ok(GamingMonitorResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response findByName(@QueryParam("name") String name) {
+        LOG.debug("Busca de monitores gamer por nome solicitada");
         return Response.ok(service.findByName(name).stream()
                 .map(GamingMonitorResponseDTO::fromEntity)
                 .toList()).build();
@@ -72,9 +78,9 @@ public class GamingMonitorResource {
     @POST
     public Response create(@Valid GamingMonitorDTO dto) {
         GamingMonitor monitor = toEntity(dto);
-        return Response.status(Response.Status.CREATED)
-                .entity(GamingMonitorResponseDTO.fromEntity(service.create(monitor)))
-                .build();
+        GamingMonitorResponseDTO created = GamingMonitorResponseDTO.fromEntity(service.create(monitor));
+        LOG.info("Cadastro de monitor gamer concluído");
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
@@ -82,6 +88,7 @@ public class GamingMonitorResource {
     public Response update(@PathParam("id") Long id, @Valid GamingMonitorDTO dto) {
         GamingMonitor monitor = toEntity(dto);
         service.update(id, monitor);
+        LOG.info("Atualização de monitor gamer concluída");
         return Response.noContent().build();
     }
 
@@ -89,6 +96,7 @@ public class GamingMonitorResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        LOG.info("Exclusão de monitor gamer concluída");
         return Response.noContent().build();
     }
 

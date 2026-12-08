@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.security.StoreAccess;
 
@@ -31,11 +32,14 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class FeatureResource {
 
+    private static final Logger LOG = Logger.getLogger(FeatureResource.class);
+
     @Inject
     FeatureService service;
 
     @GET
     public Response list() {
+        LOG.debug("Listagem de recursos solicitada");
         return Response.ok(service.findAll().stream()
                 .map(FeatureResponseDTO::fromEntity)
                 .toList()).build();
@@ -44,12 +48,14 @@ public class FeatureResource {
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
+        LOG.debug("Consulta de recurso por ID solicitada");
         return Response.ok(FeatureResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response findByName(@QueryParam("name") String name) {
+        LOG.debug("Busca de recursos por nome solicitada");
         return Response.ok(service.findByName(name).stream()
                 .map(FeatureResponseDTO::fromEntity)
                 .toList()).build();
@@ -60,9 +66,9 @@ public class FeatureResource {
         Feature feature = new Feature();
         feature.setName(dto.name());
         feature.setDescription(dto.description());
-        return Response.status(Response.Status.CREATED)
-                .entity(FeatureResponseDTO.fromEntity(service.create(feature)))
-                .build();
+        FeatureResponseDTO created = FeatureResponseDTO.fromEntity(service.create(feature));
+        LOG.info("Cadastro de recurso concluído");
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
@@ -72,6 +78,7 @@ public class FeatureResource {
         feature.setName(dto.name());
         feature.setDescription(dto.description());
         service.update(id, feature);
+        LOG.info("Atualização de recurso concluída");
         return Response.noContent().build();
     }
 
@@ -79,6 +86,7 @@ public class FeatureResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        LOG.info("Exclusão de recurso concluída");
         return Response.noContent().build();
     }
 }

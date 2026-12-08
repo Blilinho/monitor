@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.dto.CheckoutDTO;
 import br.unitins.top1.dto.CheckoutDTO.Order;
@@ -41,6 +42,8 @@ import jakarta.ws.rs.core.SecurityContext;
 @Consumes(MediaType.APPLICATION_JSON)
 public class StoreCustomerResource {
 
+    private static final Logger LOG = Logger.getLogger(StoreCustomerResource.class);
+
     @Inject
     StoreAccountService accounts;
 
@@ -55,24 +58,30 @@ public class StoreCustomerResource {
 
     @PUT
     public Profile update(@NotNull @Valid ProfileInput input) {
-        return accounts.update(accountId(), input);
+        Profile profile = accounts.update(accountId(), input);
+        LOG.info("Perfil atualizado");
+        return profile;
     }
 
     @GET
     @Path("/addresses")
     public List<Address> addresses() {
+        LOG.debug("Consulta de endereços solicitada");
         return accounts.addresses(accountId());
     }
 
     @POST
     @Path("/addresses")
     public Response addAddress(@NotNull @Valid AddressInput input) {
-        return Response.status(Response.Status.CREATED).entity(accounts.addAddress(accountId(), input)).build();
+        Address address = accounts.addAddress(accountId(), input);
+        LOG.info("Endereço cadastrado");
+        return Response.status(Response.Status.CREATED).entity(address).build();
     }
 
     @GET
     @Path("/wishlist")
     public List<StoreProductDTO> wishlist() {
+        LOG.debug("Consulta à lista de desejos solicitada");
         return catalog.wishlist(accountId());
     }
 
@@ -80,6 +89,7 @@ public class StoreCustomerResource {
     @Path("/wishlist/{id}")
     public Response addWish(@PathParam("id") @Positive Long id) {
         catalog.addWish(accountId(), id);
+        LOG.info("Inclusão na lista de desejos concluída");
         return Response.noContent().build();
     }
 
@@ -87,6 +97,7 @@ public class StoreCustomerResource {
     @Path("/wishlist/{id}")
     public Response removeWish(@PathParam("id") @Positive Long id) {
         catalog.removeWish(accountId(), id);
+        LOG.info("Remoção da lista de desejos concluída");
         return Response.noContent().build();
     }
 
@@ -94,6 +105,7 @@ public class StoreCustomerResource {
     @Path("/orders")
     public Response purchase(@HeaderParam("Idempotency-Key") String requestKey, @NotNull @Valid CheckoutDTO input) {
         CheckoutService.Purchase result = checkout.place(accountId(), parseKey(requestKey), input);
+        LOG.info(result.created() ? "Pedido registrado" : "Pedido existente retornado");
         return Response.status(result.created() ? Response.Status.CREATED : Response.Status.OK)
                 .entity(result.order()).build();
     }
@@ -101,6 +113,7 @@ public class StoreCustomerResource {
     @GET
     @Path("/orders")
     public List<Order> orderHistory() {
+        LOG.debug("Consulta ao histórico de compras solicitada");
         return checkout.history(accountId());
     }
 

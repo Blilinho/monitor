@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.dto.StoreAccountDTO.*;
 import br.unitins.top1.security.StoreAccess;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -29,6 +31,8 @@ import jakarta.ws.rs.core.SecurityContext;
         scheme = "bearer", bearerFormat = "JWT")
 public class StoreAuthResource {
 
+    private static final Logger LOG = Logger.getLogger(StoreAuthResource.class);
+
     @Inject
     StoreAccountService accounts;
 
@@ -38,19 +42,32 @@ public class StoreAuthResource {
     @POST
     @Path("/login")
     public Response login(@NotNull @Valid Login input) {
-        return Response.ok(accounts.login(input)).header(HttpHeaders.CACHE_CONTROL, "no-store").build();
+        LOG.debug("Tentativa de login recebida");
+        Token token;
+        try {
+            token = accounts.login(input);
+        } catch (NotAuthorizedException exception) {
+            LOG.warn("Login recusado por credenciais inválidas");
+            throw exception;
+        }
+        LOG.info("Login realizado");
+        return Response.ok(token).header(HttpHeaders.CACHE_CONTROL, "no-store").build();
     }
 
     @POST
     @Path("/register")
     public Response register(@NotNull @Valid SimpleRegistration input) {
-        return Response.status(Response.Status.CREATED).entity(accounts.register(input)).build();
+        Profile profile = accounts.register(input);
+        LOG.info("Cadastro simples concluído");
+        return Response.status(Response.Status.CREATED).entity(profile).build();
     }
 
     @POST
     @Path("/register/complete")
     public Response registerComplete(@NotNull @Valid CompleteRegistration input) {
-        return Response.status(Response.Status.CREATED).entity(accounts.register(input)).build();
+        Profile profile = accounts.register(input);
+        LOG.info("Cadastro completo concluído");
+        return Response.status(Response.Status.CREATED).entity(profile).build();
     }
 
     @GET
@@ -58,6 +75,7 @@ public class StoreAuthResource {
     @StoreAccess
     @SecurityRequirement(name = "storeBearer")
     public Profile me() {
+        LOG.debug("Consulta ao perfil solicitada");
         return accounts.profile(Long.valueOf(security.getUserPrincipal().getName()));
     }
 
@@ -67,6 +85,7 @@ public class StoreAuthResource {
     @SecurityRequirement(name = "storeBearer")
     public Response changePassword(@NotNull @Valid PasswordChange input) {
         accounts.changePassword(Long.valueOf(security.getUserPrincipal().getName()), input);
+        LOG.info("Senha alterada");
         return Response.noContent().build();
     }
 
@@ -74,6 +93,7 @@ public class StoreAuthResource {
     @Path("/password-reset/request")
     public Response requestReset(@NotNull @Valid ResetRequest input) {
         accounts.requestReset(input);
+        LOG.info("Solicitação de recuperação de senha aceita");
         return Response.accepted().build();
     }
 
@@ -81,6 +101,7 @@ public class StoreAuthResource {
     @Path("/password-reset/confirm")
     public Response confirmReset(@NotNull @Valid ResetConfirmation input) {
         accounts.confirmReset(input);
+        LOG.info("Redefinição de senha concluída");
         return Response.noContent().build();
     }
 }

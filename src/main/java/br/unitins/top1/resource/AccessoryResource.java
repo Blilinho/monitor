@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.security.StoreAccess;
 
@@ -31,11 +32,14 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class AccessoryResource {
 
+    private static final Logger LOG = Logger.getLogger(AccessoryResource.class);
+
     @Inject
     AccessoryService service;
 
     @GET
     public Response list() {
+        LOG.debug("Listagem de acessórios solicitada");
         return Response.ok(service.findAll().stream()
                 .map(AccessoryResponseDTO::fromEntity)
                 .toList()).build();
@@ -44,12 +48,14 @@ public class AccessoryResource {
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
+        LOG.debug("Consulta de acessório por ID solicitada");
         return Response.ok(AccessoryResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response findByName(@QueryParam("name") String name) {
+        LOG.debug("Busca de acessórios por nome solicitada");
         return Response.ok(service.findByName(name).stream()
                 .map(AccessoryResponseDTO::fromEntity)
                 .toList()).build();
@@ -58,6 +64,7 @@ public class AccessoryResource {
     @GET
     @Path("/search/category")
     public Response findByCategory(@QueryParam("category") String category) {
+        LOG.debug("Busca de acessórios por categoria solicitada");
         return Response.ok(service.findByCategory(category).stream()
                 .map(AccessoryResponseDTO::fromEntity)
                 .toList()).build();
@@ -70,9 +77,9 @@ public class AccessoryResource {
         accessory.setCategory(dto.category());
         accessory.setPrice(dto.price());
         accessory.setDescription(dto.description());
-        return Response.status(Response.Status.CREATED)
-                .entity(AccessoryResponseDTO.fromEntity(service.create(accessory)))
-                .build();
+        AccessoryResponseDTO created = AccessoryResponseDTO.fromEntity(service.create(accessory));
+        LOG.info("Cadastro de acessório concluído");
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
@@ -84,6 +91,7 @@ public class AccessoryResource {
         accessory.setPrice(dto.price());
         accessory.setDescription(dto.description());
         service.update(id, accessory);
+        LOG.info("Atualização de acessório concluída");
         return Response.noContent().build();
     }
 
@@ -91,6 +99,7 @@ public class AccessoryResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        LOG.info("Exclusão de acessório concluída");
         return Response.noContent().build();
     }
 }

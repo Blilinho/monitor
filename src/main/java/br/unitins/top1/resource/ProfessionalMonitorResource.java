@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.security.StoreAccess;
 
@@ -36,6 +37,8 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class ProfessionalMonitorResource {
 
+    private static final Logger LOG = Logger.getLogger(ProfessionalMonitorResource.class);
+
     @Inject
     ProfessionalMonitorService service;
 
@@ -50,6 +53,7 @@ public class ProfessionalMonitorResource {
 
     @GET
     public Response list() {
+        LOG.debug("Listagem de monitores profissionais solicitada");
         return Response.ok(service.findAll().stream()
                 .map(ProfessionalMonitorResponseDTO::fromEntity)
                 .toList()).build();
@@ -58,12 +62,14 @@ public class ProfessionalMonitorResource {
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
+        LOG.debug("Consulta de monitor profissional por ID solicitada");
         return Response.ok(ProfessionalMonitorResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response findByName(@QueryParam("name") String name) {
+        LOG.debug("Busca de monitores profissionais por nome solicitada");
         return Response.ok(service.findByName(name).stream()
                 .map(ProfessionalMonitorResponseDTO::fromEntity)
                 .toList()).build();
@@ -72,9 +78,9 @@ public class ProfessionalMonitorResource {
     @POST
     public Response create(@Valid ProfessionalMonitorDTO dto) {
         ProfessionalMonitor monitor = toEntity(dto);
-        return Response.status(Response.Status.CREATED)
-                .entity(ProfessionalMonitorResponseDTO.fromEntity(service.create(monitor)))
-                .build();
+        ProfessionalMonitorResponseDTO created = ProfessionalMonitorResponseDTO.fromEntity(service.create(monitor));
+        LOG.info("Cadastro de monitor profissional concluído");
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
@@ -82,6 +88,7 @@ public class ProfessionalMonitorResource {
     public Response update(@PathParam("id") Long id, @Valid ProfessionalMonitorDTO dto) {
         ProfessionalMonitor monitor = toEntity(dto);
         service.update(id, monitor);
+        LOG.info("Atualização de monitor profissional concluída");
         return Response.noContent().build();
     }
 
@@ -89,6 +96,7 @@ public class ProfessionalMonitorResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        LOG.info("Exclusão de monitor profissional concluída");
         return Response.noContent().build();
     }
 

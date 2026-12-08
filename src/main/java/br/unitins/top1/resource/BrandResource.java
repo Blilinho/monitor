@@ -3,6 +3,7 @@ package br.unitins.top1.resource;
 import static br.unitins.top1.model.CustomerAccount.Role.ADMIN;
 
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.jboss.logging.Logger;
 
 import br.unitins.top1.security.StoreAccess;
 
@@ -31,11 +32,14 @@ import jakarta.ws.rs.core.Response;
 @Consumes(MediaType.APPLICATION_JSON)
 public class BrandResource {
 
+    private static final Logger LOG = Logger.getLogger(BrandResource.class);
+
     @Inject
     BrandService service;
 
     @GET
     public Response list() {
+        LOG.debug("Listagem de marcas solicitada");
         return Response.ok(service.findAll().stream()
                 .map(BrandResponseDTO::fromEntity)
                 .toList()).build();
@@ -44,12 +48,14 @@ public class BrandResource {
     @GET
     @Path("/{id}")
     public Response findById(@PathParam("id") Long id) {
+        LOG.debug("Consulta de marca por ID solicitada");
         return Response.ok(BrandResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response findByName(@QueryParam("name") String name) {
+        LOG.debug("Busca de marcas por nome solicitada");
         return Response.ok(service.findByName(name).stream()
                 .map(BrandResponseDTO::fromEntity)
                 .toList()).build();
@@ -61,9 +67,9 @@ public class BrandResource {
         brand.setName(dto.name());
         brand.setCountry(dto.country());
         brand.setWebsite(dto.website());
-        return Response.status(Response.Status.CREATED)
-                .entity(BrandResponseDTO.fromEntity(service.create(brand)))
-                .build();
+        BrandResponseDTO created = BrandResponseDTO.fromEntity(service.create(brand));
+        LOG.info("Cadastro de marca concluído");
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
@@ -74,6 +80,7 @@ public class BrandResource {
         brand.setCountry(dto.country());
         brand.setWebsite(dto.website());
         service.update(id, brand);
+        LOG.info("Atualização de marca concluída");
         return Response.noContent().build();
     }
 
@@ -81,6 +88,7 @@ public class BrandResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         service.delete(id);
+        LOG.info("Exclusão de marca concluída");
         return Response.noContent().build();
     }
 }
